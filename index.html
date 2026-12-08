@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Min mattekompis</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#202020">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* VOICE work: a pocket engineering tool, same look as the Windows app
+   IDEA the Windows 11 settings card: quiet grey surfaces, one accent blue, numbers right-aligned
+   PICTURE the live result itself: filled fields and the margin split bar
+   COLOUR ground #f3f3f3/#202020, card #fbfbfb/#2b2b2b, accent #005fb8/#4cc2ff, green #2e9e6a/#6ccb5f
+   TYPE Segoe UI / system sans, tabular figures
+   LAYOUT phone: sticky tabs, one column of cards, sticky margin bar; wide: cards in 2–3 columns */
+:root{color-scheme:light dark;--bg:light-dark(#f3f3f3,#202020);--card:light-dark(#fbfbfb,#2b2b2b);--line:light-dark(#e5e5e5,#3a3a3a);--ink:light-dark(#1b1b1b,#fff);--sub:light-dark(#5f5f5f,#a8a8a8);--in:light-dark(#fff,#1f1f1f);--inb:light-dark(#c8c8c8,#4a4a4a);--acc:light-dark(#005fb8,#4cc2ff);--onacc:light-dark(#fff,#000);--hl:light-dark(#e8f1fb,#1e3a4d);--calc:light-dark(#efefef,#262626);--err:light-dark(#c42b1c,#ff99a4);--b1:light-dark(#8a8a8a,#6b6b6b);--b3:light-dark(#2e9e6a,#6ccb5f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 "Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(4vw,12px,env(safe-area-inset-left,0px));padding-right:max(4vw,12px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.top{display:flex;align-items:center;gap:10px;padding-block:10px 6px}
+.top h1{font-size:17px;font-weight:600;margin:0;flex:1}
+.logo{width:22px;height:22px;border-radius:5px;background:var(--acc);display:grid;place-items:center;color:var(--onacc);font-size:13px;font-weight:700}
+.tabs{display:flex;gap:4px}
+.tab{flex:1;border:0;background:none;color:var(--sub);font:inherit;font-size:14px;padding:9px 6px 10px;border-bottom:3px solid transparent;cursor:pointer}
+.tab[aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--acc)}
+main{padding-block:12px 96px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px 12px}
+.card h2{font-size:15px;font-weight:600;margin:0 0 6px}
+.row{display:grid;grid-template-columns:1fr 78px;gap:8px;align-items:center;margin:6px 0}
+.u{color:var(--sub);font-size:14px;white-space:nowrap}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--in);border:1px solid var(--inb);border-bottom-width:2px;border-radius:4px;height:40px;padding:0 10px;width:100%}
+input.num{text-align:right;font-variant-numeric:tabular-nums}
+input:focus,select:focus{outline:none;border-bottom-color:var(--acc)}
+input.act{background:var(--hl);border-bottom-color:var(--acc)}
+input.calc{background:var(--calc);border-style:dashed;border-bottom-width:1px;font-weight:600}
+input.bad{border-bottom-color:var(--err)}
+.note{font-size:13px;color:var(--sub);margin-top:4px}
+.k3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:4px 12px}
+.k3 .lab{font-size:13px;color:var(--sub);margin-top:4px}
+.k3 .row{grid-template-columns:1fr 128px;margin:2px 0}
+.wide{grid-column:1/-1}
+.res{display:grid;grid-template-columns:1fr 92px auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.res:first-of-type{border-top:0}
+.res b{font-weight:600}
+.res small{display:block;color:var(--sub);font-size:13px}
+.res input{font-size:18px;font-weight:600}
+.res.tot input{color:var(--acc)}
+.amt{color:var(--sub);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;min-width:86px}
+.bar{display:flex;height:22px;border-radius:4px;overflow:hidden;margin:6px 0 4px;background:var(--calc)}
+.bar span{display:flex;align-items:center;justify-content:center;color:var(--onacc);font-size:12px;overflow:hidden;white-space:nowrap}
+.mrow{display:grid;grid-template-columns:132px 1fr 52px;gap:8px;align-items:center;margin:6px 0}
+.mrow label{color:var(--sub);font-size:14px}
+.sek{text-align:right;margin:-2px 60px 4px 0}
+.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+button.b{font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--inb);border-radius:6px;height:42px;padding:0 18px;cursor:pointer}
+button.b.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+button.b:active{transform:translateY(1px)}
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px max(4vw,12px) calc(8px + env(safe-area-inset-bottom,0px));display:none;gap:8px;justify-content:space-around}
+.sticky div{text-align:center;font-size:12px;color:var(--sub)}
+.sticky b{display:block;font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
+.sticky .t b{color:var(--acc)}
+body.m .sticky{display:flex}
+@media(min-width:760px){body.m .sticky{display:none}.mgrid{grid-template-columns:1fr 1fr}}
+.foot{font-size:13px;color:var(--sub);margin-top:14px}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <div class="top"><div class="logo">⇄</div><h1>Min mattekompis</h1></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-conv" aria-selected="true">Enhetskonverterare</button>
+    <button class="tab" role="tab" id="t-marg" aria-selected="false">Marginaluträknare</button>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section id="p-conv">
+    <div class="grid" id="cards"></div>
+    <div class="actions"><button class="b pri" id="copy-c">Kopiera</button><button class="b" id="clear-c">Rensa</button></div>
+    <p class="foot">Skriv i valfritt fält, övriga räknas om direkt. Komma eller punkt som decimaltecken.</p>
+  </section>
+
+  <section id="p-marg" hidden>
+    <div class="grid mgrid">
+      <div class="card">
+        <h2>Indata</h2>
+        <div class="mrow"><label for="m-name">Produkt</label><input id="m-name" placeholder="Produktnamn" style="grid-column:2/4"></div>
+        <div class="mrow"><label for="m-tvk">TVK</label><input class="num" id="m-tvk" inputmode="decimal"><span class="u">SEK</span></div>
+        <div class="mrow"><label for="m-cur">Valuta</label><select id="m-cur"></select><span></span></div>
+        <div class="mrow"><label for="m-rate">Kurs</label><input class="num" id="m-rate" inputmode="decimal"><span class="u" id="u-rate"></span></div>
+        <div class="note sek" id="n-rate"></div>
+        <div class="mrow"><label for="m-pf">Fabrikspris</label><input class="num" id="m-pf" inputmode="decimal"><span class="u cu"></span></div>
+        <div class="mrow"><label for="m-rf">Fabriksrabatt</label><input class="num" id="m-rf" inputmode="decimal"><span class="u">%</span></div>
+        <div class="note sek" id="n-pf"></div>
+        <div class="mrow"><label for="m-ps">Försäljningspris</label><input class="num" id="m-ps" inputmode="decimal"><span class="u cu"></span></div>
+        <div class="mrow"><label for="m-rs">Försäljningsrabatt</label><input class="num" id="m-rs" inputmode="decimal"><span class="u">%</span></div>
+        <div class="note sek" id="n-ps"></div>
+      </div>
+      <div class="card">
+        <h2>Marginaler</h2>
+        <div class="res"><span><b>Fabrik</b><small>TVK → fabrikspris netto</small></span><input class="num" id="m-mf" inputmode="decimal" aria-label="Marginal fabrik %"><span class="amt" id="a-mf"></span></div>
+        <div class="res"><span><b>Sälj</b><small>fabrikspris → försäljningspris</small></span><input class="num" id="m-ms" inputmode="decimal" aria-label="Marginal sälj %"><span class="amt" id="a-ms"></span></div>
+        <div class="res tot"><span><b>Konsoliderad</b><small>TVK → försäljningspris netto</small></span><input class="num" id="m-mc" inputmode="decimal" aria-label="Konsoliderad marginal %"><span class="amt" id="a-mc"></span></div>
+        <div class="note">Fördelning av slutpris (SEK)</div>
+        <div class="bar" id="bar"></div>
+        <div class="note" id="legend"></div>
+      </div>
+    </div>
+    <div class="actions"><button class="b pri" id="copy-m">Kopiera</button><button class="b" id="clear-m">Rensa</button></div>
+    <p class="foot">Marginal = (nettopris − kostnad) / nettopris, i %. Skriv ett pris eller en marginal, resten räknas ut. Fasta kurser från 2026-12-03 (ungefärliga mittkurser).</p>
+  </section>
+</main>
+
+<div class="sticky" id="sticky"><div>Fabrik<b id="s-mf">–</b></div><div>Sälj<b id="s-ms">–</b></div><div class="t">Konsoliderad<b id="s-mc">–</b></div></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const lin = f => [v => v * f, b => b / f];
+const LS_CFM = 28.316846592 / 60, PA_FTWC = 2989.067, PA_INWG = 249.0889, W_BTUH = 1055.05585262 / 3600;
+const CARDS = [
+  ["Luftflöde", [["l/s",...lin(1)],["m³/s",...lin(1000)],["m³/h",...lin(1/3.6)],["CFM",...lin(LS_CFM)]]],
+  ["Vattenflöde", [["l/s",...lin(1)],["l/h",...lin(1/3600)],["GPM",...lin(3.785411784/60)]]],
+  ["Tryck", [["Pa",...lin(1)],["kPa",...lin(1000)],["bar",...lin(1e5)],["ft wc",...lin(PA_FTWC)],["in.wg",...lin(PA_INWG)]]],
+  ["Mått", [["mm",...lin(1)],["tum",...lin(25.4)]], b => inchFrac(b / 25.4)],
+  ["Temperatur", [["°C", v => v, b => b],["°F", v => (v - 32) * 5 / 9, b => b * 9 / 5 + 32]]],
+  ["Kapacitet", [["W",...lin(1)],["BTU/h",...lin(W_BTUH)]]],
+  ["Ljudnivå", [["dB(A)", v => v, b => b],["NR", v => v + 5, b => b - 5]], () => "NR ≈ dB(A) − 5 (uppskattning)", ["NR"]],
+];
+const K = {q:["Flöde q",[["l/s",...lin(1)],["m³/h",...lin(1/3.6)],["CFM",...lin(LS_CFM)]]],
+           dp:["Tryckfall Δp",[["Pa",...lin(1)],["kPa",...lin(1000)],["in.wg",...lin(PA_INWG)]]],
+           k:["k-faktor",[["l/s·√Pa⁻¹",...lin(1)],["m³/h·√Pa⁻¹",...lin(1/3.6)],["CFM·√in.wg⁻¹",...lin(LS_CFM/Math.sqrt(PA_INWG))]]]};
+const RATES = {EUR:11.231, NOK:1.050, DKK:1.503, GBP:13.444, USD:10.315, SEK:1};
+
+function parse(t){t=String(t).replace(/[\s ≈%]/g,"").replace(",",".");if(!t)return null;const v=Number(t);return Number.isFinite(v)?v:null}
+function fmt(v,sig=4){if(v==null||!Number.isFinite(v))return"";if(v===0)return"0";const mag=Math.floor(Math.log10(Math.abs(v)));const d=Math.max(0,sig-1-mag);let s=(Math.round(v*10**d)/10**d).toFixed(d);if(s.includes("."))s=s.replace(/0+$/,"").replace(/\.$/,"");const neg=s.startsWith("-");s=s.replace("-","");let[i,f]=s.split(".");if(i.length>4)i=i.replace(/\B(?=(\d{3})+(?!\d))/g," ");const o=i+(f?","+f:"");return o==="0"?"0":(neg?"-":"")+o}
+function money(v,d=2){if(v==null||!Number.isFinite(v))return"";const[i,f]=Math.abs(v).toFixed(d).split(".");return(v<0?"-":"")+i.replace(/\B(?=(\d{3})+(?!\d))/g," ")+(f?","+f:"")}
+function pct(m){return m==null||!Number.isFinite(m)?"":(m*100).toFixed(1).replace(".",",")}
+function inchFrac(x){const n=Math.round(Math.abs(x)*16),w=Math.floor(n/16),r=n%16,s=x<0?"-":"";if(!r)return`≈ ${s}${w}"`;let a=r,b=16;while(a%2===0){a/=2;b/=2}return w?`≈ ${s}${w} ${a}/${b}"`:`≈ ${s}${a}/${b}"`}
+const tsv = t => String(t).replace(/[≈\s ]/g,"");
+const flag = (el,c,on) => el.classList.toggle(c,!!on);
+
+/* ---------- Enhetskonverterare ---------- */
+const cardsEl = $("cards");
+cardsEl.innerHTML = CARDS.map(([t,units],ci)=>`<div class="card"><h2>${t}</h2>${units.map(([u],ui)=>`<div class="row"><input class="num" inputmode="decimal" id="c${ci}-${ui}" aria-label="${t} ${u}"><span class="u">${u}</span></div>`).join("")}<div class="note" id="cn${ci}"></div></div>`).join("")
+ + `<div class="card wide"><h2>k-faktor</h2><div class="note" style="margin:-4px 0 4px">q = k·√Δp: fyll i två värden, det tredje räknas ut</div><div class="k3">${Object.entries(K).map(([key,[lab,units]])=>`<div><div class="lab" id="kl-${key}">${lab}</div><div class="row"><input class="num" inputmode="decimal" id="k-${key}" aria-label="${lab}"><select id="ku-${key}" aria-label="Enhet ${lab}">${units.map(([u])=>`<option>${u}</option>`).join("")}</select></div></div>`).join("")}</div></div>`;
+
+CARDS.forEach(([t,units,note,approx],ci)=>{
+  const ins = units.map((_,ui)=>$(`c${ci}-${ui}`));
+  ins.forEach((el,idx)=>el.addEventListener("input",()=>{
+    const v = parse(el.value);
+    ins.forEach((e,i)=>flag(e,"act",i===idx));
+    flag(el,"bad",v==null&&el.value.trim()!=="");
+    if(v==null){ins.forEach((e,i)=>{if(i!==idx)e.value=""});if(note)$(`cn${ci}`).textContent="";return}
+    const base = units[idx][1](v);
+    units.forEach(([u,,from],i)=>{if(i!==idx){const s=fmt(from(base));ins[i].value=(approx||[]).includes(u)?"≈ "+s:s}});
+    if(note)$(`cn${ci}`).textContent=note(base);
+  }));
+});
+
+const kb = {q:null,dp:null,k:null}; let khist = [];
+const kunit = key => K[key][1][$(`ku-${key}`).selectedIndex];
+function krecalc(){
+  const inp = khist.slice(-2), target = inp.length===2 ? Object.keys(K).find(k=>!inp.includes(k)) : null;
+  for(const k of Object.keys(K)){flag($(`k-${k}`),"act",inp.includes(k));flag($(`k-${k}`),"calc",k===target);$(`kl-${k}`).textContent=K[k][0]+(k===target?" (beräknad)":"")}
+  if(!target)return;
+  const {q,dp,k}=kb; let r=null;
+  if(target==="k"&&dp>0)r=q/Math.sqrt(dp); else if(target==="q"&&dp>=0&&k!=null)r=k*Math.sqrt(dp); else if(target==="dp"&&k)r=(q/k)**2;
+  kb[target]=r; $(`k-${target}`).value=r==null?"":fmt(kunit(target)[2](r));
+}
+for(const key of Object.keys(K)){
+  $(`k-${key}`).addEventListener("input",e=>{const v=parse(e.target.value);flag(e.target,"bad",v==null&&e.target.value.trim()!=="");kb[key]=v==null?null:kunit(key)[1](v);khist=khist.filter(x=>x!==key);if(v!=null)khist.push(key);krecalc()});
+  $(`ku-${key}`).addEventListener("change",()=>{if(kb[key]!=null)$(`k-${key}`).value=fmt(kunit(key)[2](kb[key]))});
+}
+function clearConv(){cardsEl.querySelectorAll("input").forEach(e=>{e.value="";e.classList.remove("act","bad","calc")});CARDS.forEach((_,i)=>$(`cn${i}`).textContent="");kb.q=kb.dp=kb.k=null;khist=[];krecalc()}
+function copyConv(){const rows=[];CARDS.forEach(([t,units],ci)=>{const vals=units.map((_,ui)=>tsv($(`c${ci}-${ui}`).value));if(vals.some(Boolean)){rows.push([t]);units.forEach(([u],i)=>rows.push(["",vals[i],u]))}});if(Object.keys(K).some(k=>$(`k-${k}`).value)){rows.push(["k-faktor (q = k·√Δp)"]);for(const k of Object.keys(K))rows.push([K[k][0],tsv($(`k-${k}`).value),$(`ku-${k}`).value])}return rows}
+
+/* ---------- Marginaluträknare ---------- */
+const F = ["tvk","rate","pf","rf","ps","rs","mf","ms","mc"].reduce((o,k)=>(o[k]=$(`m-${k}`),o),{});
+const PCT = ["rf","rs","mf","ms","mc"];
+let V = {}, srcPf = null, srcPs = null, C = {};
+const cur = () => $("m-cur").value;
+$("m-cur").innerHTML = Object.keys(RATES).map(c=>`<option>${c}</option>`).join("");
+function currency(){const c=cur();$("u-rate").textContent=`SEK/${c}`;document.querySelectorAll(".cu").forEach(e=>e.textContent=c);F.rate.value=String(RATES[c]).replace(".",",");F.rate.disabled=c==="SEK";V.rate=RATES[c];$("n-rate").textContent=c==="SEK"?"":"fast kurs 2026-12-03";save();mrecalc()}
+function medit(key){const e=F[key];let v=parse(e.value);if(v!=null&&PCT.includes(key))v/=100;const bad=(e.value.trim()!==""&&v==null)||(v!=null&&PCT.includes(key)&&v>=1)||(v!=null&&key==="rate"&&v<=0);flag(e,"bad",bad);V[key]=bad?null:v;if(key==="pf"||key==="mf")srcPf=v!=null?key:null;else if(["ps","ms","mc"].includes(key))srcPs=v!=null?key:null;if(key==="rate"&&v!=null)$("n-rate").textContent="egen kurs";mrecalc()}
+function mrecalc(){
+  const ok=(...x)=>x.every(v=>v!=null), tvk=V.tvk??null, rate=V.rate??null, rf=V.rf||0, rs=V.rs||0;
+  let pf=null,pfn=null,ps=null,psn=null;
+  if(srcPf==="pf"&&ok(V.pf)){pf=V.pf;pfn=pf*(1-rf)}else if(srcPf==="mf"&&ok(tvk,rate,V.mf)){pfn=tvk/(1-V.mf)/rate;pf=pfn/(1-rf)}
+  if(srcPs==="ps"&&ok(V.ps)){ps=V.ps;psn=ps*(1-rs)}else if(srcPs==="ms"&&ok(pfn,V.ms))psn=pfn/(1-V.ms);else if(srcPs==="mc"&&ok(tvk,rate,V.mc))psn=tvk/(1-V.mc)/rate;
+  if(ps==null&&psn!=null)ps=psn/(1-rs);
+  const mg=(p,c)=>ok(p,c)&&p!==0?(p-c)/p:null, pfs=ok(pfn,rate)?pfn*rate:null, pss=ok(psn,rate)?psn*rate:null;
+  const mf=mg(pfs,tvk), ms=mg(psn,pfn), mc=mg(pss,tvk);
+  C={pf,ps,pfn,psn,pfs,pss,mf,ms,mc,rf,rs,tvk};
+  const user=new Set(["tvk","rate","rf","rs",srcPf,srcPs]);
+  [["pf",pf,money],["ps",ps,money],["mf",mf,pct],["ms",ms,pct],["mc",mc,pct]].forEach(([k,v,f])=>{if(!user.has(k)){F[k].value=f(v);flag(F[k],"bad",false)}});
+  for(const k in F)flag(F[k],"act",user.has(k)&&F[k].value.trim()!=="");
+  const c=cur(), nn=(n,s,d)=>s==null?"":d?`netto ${money(n)} ${c} = ${money(s,0)} SEK`:`= ${money(s,0)} SEK`;
+  $("n-pf").textContent=nn(pfn,pfs,rf); $("n-ps").textContent=nn(psn,pss,rs);
+  $("a-mf").textContent=ok(pfs,tvk)?`${money(pfs-tvk,0)} SEK`:""; $("a-ms").textContent=ok(psn,pfn)?`${money(psn-pfn)} ${c}`:""; $("a-mc").textContent=ok(pss,tvk)?`${money(pss-tvk,0)} SEK`:"";
+  [["s-mf",mf],["s-ms",ms],["s-mc",mc]].forEach(([id,m])=>$(id).textContent=m==null?"–":pct(m)+" %");
+  const bar=$("bar");
+  if(ok(tvk,pfs,pss)&&0<=tvk&&tvk<=pfs&&pfs<=pss&&pss>0){const parts=[tvk,pfs-tvk,pss-pfs],names=["TVK","Fabrik","Sälj"],cols=["var(--b1)","var(--acc)","var(--b3)"];
+    bar.innerHTML=parts.map((p,i)=>`<span style="width:${p/pss*100}%;background:${cols[i]}">${p/pss>.12?names[i]:""}</span>`).join("");
+    $("legend").textContent=`TVK ${money(parts[0],0)} · Fabrik ${money(parts[1],0)} · Sälj ${money(parts[2],0)}`}
+  else{bar.innerHTML="";$("legend").textContent=""}
+}
+for(const k in F)F[k].addEventListener("input",()=>medit(k));
+$("m-cur").addEventListener("change",currency);
+function clearMarg(){V={rate:V.rate};srcPf=srcPs=null;$("m-name").value="";["tvk","pf","rf","ps","rs","mf","ms","mc"].forEach(k=>{F[k].value="";F[k].classList.remove("bad")});currency()}
+function copyMarg(){const c=cur(),n=(x,d=2)=>tsv(money(x,d)),p=x=>x==null?"":tsv(pct(x))+"%",diff=(a,b)=>a!=null&&b!=null?n(a-b):"";
+  return[["Produkt",$("m-name").value],["TVK",n(C.tvk),"SEK"],["Valuta",c],["Kurs",tsv(F.rate.value),`SEK/${c}`],["Fabrikspris",n(C.pf),c],["Fabriksrabatt",p(C.rf)],["Fabrikspris netto",n(C.pfn),c,n(C.pfs),"SEK"],["Försäljningspris",n(C.ps),c],["Försäljningsrabatt",p(C.rs)],["Försäljningspris netto",n(C.psn),c,n(C.pss),"SEK"],["Marginal fabrik",p(C.mf),diff(C.pfs,C.tvk),"SEK"],["Marginal sälj",p(C.ms),diff(C.psn,C.pfn),c],["Marginal konsoliderad",p(C.mc),diff(C.pss,C.tvk),"SEK"]]}
+
+/* ---------- Kopiera, flikar, minne ---------- */
+async function copy(rows,btn){const text=rows.map(r=>r.join("\t")).join("\n");let done=false;
+  try{await navigator.clipboard.writeText(text);done=true}catch(e){try{const t=document.createElement("textarea");t.value=text;document.body.append(t);t.select();done=document.execCommand("copy");t.remove()}catch(_){}}
+  btn.textContent=done?"Kopierat ✓":"Gick inte att kopiera";setTimeout(()=>btn.textContent="Kopiera",1400)}
+$("copy-c").onclick=e=>copy(copyConv(),e.target); $("copy-m").onclick=e=>copy(copyMarg(),e.target);
+$("clear-c").onclick=clearConv; $("clear-m").onclick=clearMarg;
+function save(){try{localStorage.setItem("mk",JSON.stringify({tab:document.body.classList.contains("m")?1:0,cur:cur()}))}catch(e){}}
+function tab(i){$("t-conv").setAttribute("aria-selected",i===0);$("t-marg").setAttribute("aria-selected",i===1);$("p-conv").hidden=i!==0;$("p-marg").hidden=i!==1;document.body.classList.toggle("m",i===1);save()}
+$("t-conv").onclick=()=>tab(0); $("t-marg").onclick=()=>tab(1);
+let st={};try{st=JSON.parse(localStorage.getItem("mk")||"{}")}catch(e){}
+if(st.cur&&RATES[st.cur])$("m-cur").value=st.cur;
+currency(); tab(st.tab===1?1:0);
+
+/* Exempel så att appen visar sig i arbete första gången */
+const fill=(el,v)=>{el.value=v;el.dispatchEvent(new Event("input"))};
+fill($("c0-0"),"100"); fill($("c2-1"),"10"); fill($("c3-0"),"1200"); fill($("c4-0"),"22");
+fill($("k-q"),"25"); fill($("k-dp"),"100");
+$("m-name").value="Exempelprodukt"; fill(F.tvk,"4000"); fill(F.pf,"500"); fill(F.ps,"700");
+
+if("serviceWorker" in navigator && location.protocol==="https:" && !location.hostname.endsWith("claude.ai")){try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>
